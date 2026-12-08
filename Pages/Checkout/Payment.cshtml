@@ -1,0 +1,50 @@
+@page
+@model PaymentModel
+@{
+    Layout = "_CheckoutLayout";
+    ViewData["Title"] = "Pago";
+    ViewData["Summary"] = Model.Summary;
+}
+<partial name="_Steps" model="@("Pago")" />
+<dl class="review">
+  <div><dt>Contacto</dt><dd>@Model.Contact</dd><dd class="review-action"><a href="/checkout">Cambiar<span class="sr-only"> contacto</span></a></dd></div>
+  <div><dt>Enviar a</dt><dd>@Model.Address</dd><dd class="review-action"><a href="/checkout">Cambiar<span class="sr-only"> dirección</span></a></dd></div>
+  @if (Model.Shipping is not null)
+  {
+    <div><dt>Envío</dt><dd>@Model.Shipping</dd><dd class="review-action"><a href="/checkout/shipping">Cambiar<span class="sr-only"> envío</span></a></dd></div>
+  }
+</dl>
+<form class="checkout-form" method="post">
+  @if (Model.Error is not null)
+  {
+    <p class="notice" role="alert">@Model.Error</p>
+  }
+  <section class="checkout-section">
+    <h2>Pago</h2>
+    <p class="muted">Todas las transacciones son seguras y están cifradas.</p>
+    @if (Model.Methods.Count == 0)
+    {
+      <p class="notice">Esta tienda no tiene métodos de pago disponibles para este pedido.</p>
+    }
+    else
+    {
+      <fieldset>
+        <legend class="sr-only">Método de pago</legend>
+        <div class="choices">
+          @for (var index = 0; index < Model.Methods.Count; index++)
+          {
+            var method = Model.Methods[index];
+            <label class="choice">
+              <input type="radio" name="paymentMethodCode" value="@method.Code" checked="@(index == 0)" required>
+              <span class="choice-main"><span>@method.Name</span>@if (!string.IsNullOrEmpty(method.Description)) {<span class="muted">@method.Description</span>}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+  </section>
+  @if (Model.Methods.Count > 0)
+  {
+    <button class="button button-lg button-block" type="submit">Confirmar pedido · @Model.Summary.Total</button>
+  }
+</form>

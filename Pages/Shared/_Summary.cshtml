@@ -1,0 +1,26 @@
+@model Summary
+<div class="summary">
+  <ul class="summary-items">
+    @foreach (var line in Model.Lines)
+    {
+      <li class="summary-item">
+        <div class="summary-thumb">@if (line.Image is not null) {<img src="@line.Image" alt="" loading="lazy">}<span class="summary-qty"><span class="sr-only">Cantidad: </span>@line.Quantity</span></div>
+        <p class="summary-name">@line.Title@if (line.Variant is not null) {<span class="muted">@line.Variant</span>}</p>
+        <p class="summary-price">@line.Total</p>
+      </li>
+    }
+  </ul>
+  <dl class="totals">
+    <div><dt>Subtotal</dt><dd>@Model.Subtotal</dd></div>
+    @if (Model.Discount is not null)
+    {
+      <div><dt>Descuentos</dt><dd>@Model.Discount</dd></div>
+    }
+    <div><dt>Envío</dt><dd>@Model.Shipping</dd></div>
+    @if (Model.Tax is not null)
+    {
+      <div><dt>Impuestos</dt><dd>@Model.Tax</dd></div>
+    }
+    <div class="totals-total"><dt>Total</dt><dd><span class="currency">@Model.Currency</span> @Model.Total</dd></div>
+  </dl>
+</div>

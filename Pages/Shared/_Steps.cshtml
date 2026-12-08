@@ -1,0 +1,27 @@
+@model string
+@{
+    (string Label, string Url)[] steps = [("Carrito", "/cart"), ("Datos", "/checkout"), ("Envío", "/checkout/shipping"), ("Pago", "/checkout/payment")];
+    var current = Array.FindIndex(steps, step => step.Label == Model);
+}
+<nav class="steps" aria-label="Pasos de la compra">
+  @for (var index = 0; index < steps.Length; index++)
+  {
+    var step = steps[index];
+    if (index > 0)
+    {
+      @Icons.ChevronRight("icon-xs")
+    }
+    if (index < current)
+    {
+      <a href="@step.Url">@step.Label</a>
+    }
+    else if (index == current)
+    {
+      <span aria-current="step">@step.Label</span>
+    }
+    else
+    {
+      <span>@step.Label</span>
+    }
+  }
+</nav>

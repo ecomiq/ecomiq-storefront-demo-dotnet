@@ -1,0 +1,61 @@
+@page
+@model IndexModel
+@{
+    Layout = "_CheckoutLayout";
+    ViewData["Title"] = "Datos de envío";
+    ViewData["Summary"] = Model.Summary;
+}
+<partial name="_Steps" model="@("Datos")" />
+<form class="checkout-form" method="post" data-geo>
+  @if (Model.Error is not null)
+  {
+    <p class="notice" role="alert">@Model.Error</p>
+  }
+  <section class="checkout-section">
+    <h2>Contacto</h2>
+    <div class="fields">
+      <div class="float span-2"><input id="email" type="email" name="email" value="@Model.Form.Email" placeholder=" " required autocomplete="email"><label for="email">Correo</label></div>
+      <div class="float"><input id="firstName" type="text" name="firstName" value="@Model.Form.FirstName" placeholder=" " required autocomplete="given-name"><label for="firstName">Nombre</label></div>
+      <div class="float"><input id="lastName" type="text" name="lastName" value="@Model.Form.LastName" placeholder=" " required autocomplete="family-name"><label for="lastName">Apellidos</label></div>
+      <div class="float span-2"><input id="phone" type="tel" name="phone" value="@Model.Form.Phone" placeholder=" " required autocomplete="tel"><label for="phone">Celular</label></div>
+    </div>
+  </section>
+  <section class="checkout-section">
+    <h2>Entrega</h2>
+    <div class="fields">
+      <div class="float">
+        <select id="departmentCode" name="departmentCode" required>
+          <option value="">Elige…</option>
+          @foreach (var area in Model.Departments)
+          {
+            <option value="@area.Code" selected="@area.Selected">@area.Name</option>
+          }
+        </select>
+        <label for="departmentCode">@Model.Labels.Level1</label>
+      </div>
+      <div class="float">
+        <select id="provinceCode" name="provinceCode" required>
+          <option value="">Elige…</option>
+          @foreach (var area in Model.Provinces)
+          {
+            <option value="@area.Code" selected="@area.Selected">@area.Name</option>
+          }
+        </select>
+        <label for="provinceCode">@Model.Labels.Level2</label>
+      </div>
+      <div class="float span-2" hidden="@(Model.Districts.Count == 0)">
+        <select id="districtCode" name="districtCode" required="@(Model.Districts.Count > 0)">
+          <option value="">Elige…</option>
+          @foreach (var area in Model.Districts)
+          {
+            <option value="@area.Code" selected="@area.Selected">@area.Name</option>
+          }
+        </select>
+        <label for="districtCode">@Model.Labels.Level3</label>
+      </div>
+      <div class="float span-2"><input id="address1" type="text" name="address1" value="@Model.Form.Address1" placeholder=" " required autocomplete="address-line1"><label for="address1">Dirección</label></div>
+      <div class="float span-2"><input id="address2" type="text" name="address2" value="@Model.Form.Address2" placeholder=" " autocomplete="address-line2"><label for="address2">Referencia (opcional)</label></div>
+    </div>
+  </section>
+  <button class="button button-lg button-block" type="submit">Continuar con el envío</button>
+</form>

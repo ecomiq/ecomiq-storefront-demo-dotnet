@@ -1,0 +1,89 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = Model.Heading;
+}
+<section class="catalog-head">
+  <div class="shell">
+    <h1 class="page-title">@Model.Heading</h1>
+    @if (Model.Search.Length == 0)
+    {
+      <div class="catalog-intro muted"><p>Explora todo nuestro catálogo.</p></div>
+    }
+    <form class="search" action="/" method="get" role="search">
+      @Icons.Search("icon-sm")
+      <label class="sr-only" for="buscar">Buscar productos</label>
+      <input id="buscar" type="search" name="q" value="@Model.Search" placeholder="Buscar en la tienda" autocomplete="off">
+    </form>
+  </div>
+</section>
+<section class="shell catalog" aria-label="Productos">
+  <div class="catalog-bar muted">
+    <p><strong>@Model.Count</strong> @(Model.Count == 1 ? "producto" : "productos")</p>
+  </div>
+  @if (Model.Products.Count == 0)
+  {
+    <p class="empty">No encontramos productos@(Model.Search.Length > 0 ? $" para «{Model.Search}»" : ""). Prueba con otra búsqueda.</p>
+  }
+  else
+  {
+    <ul class="product-grid">
+      @foreach (var product in Model.Products)
+      {
+        <li>
+          <article class="card@(product.SoldOut ? " card-sold-out" : "")">
+            <div class="card-media">
+              @if (product.Image is not null)
+              {
+                <img src="@product.Image" alt="@product.Name" fetchpriority="@(product.Eager ? "high" : null)" loading="@(product.Eager ? null : "lazy")">
+              }
+              @if (product.SoldOut)
+              {
+                <span class="badge">Agotado</span>
+              }
+            </div>
+            <div class="card-body">
+              @if (product.Brand is not null)
+              {
+                <p class="card-brand muted">@product.Brand</p>
+              }
+              <h2 class="card-name"><a href="@product.Url">@product.Name</a></h2>
+              @if (product.CompareAt is not null)
+              {
+                <p class="price price-sale"><span class="sr-only">Precio de oferta</span><span class="sale">@product.Price</span><span class="sr-only">Precio normal</span><s>@product.CompareAt</s></p>
+              }
+              else
+              {
+                <p class="price">@product.Price</p>
+              }
+            </div>
+          </article>
+        </li>
+      }
+    </ul>
+  }
+  @if (Model.Pages.Count > 0)
+  {
+    <nav class="pagination" aria-label="Páginas">
+      @if (Model.PreviousUrl is not null)
+      {
+        <a class="page-arrow" href="@Model.PreviousUrl" aria-label="Página anterior">@Icons.ChevronLeft("icon-sm")</a>
+      }
+      @foreach (var link in Model.Pages)
+      {
+        if (link.Url is not null)
+        {
+          <a href="@link.Url" aria-current="@(link.Current ? "page" : null)">@link.Label</a>
+        }
+        else
+        {
+          <span aria-hidden="true">@link.Label</span>
+        }
+      }
+      @if (Model.NextUrl is not null)
+      {
+        <a class="page-arrow" href="@Model.NextUrl" aria-label="Página siguiente">@Icons.ChevronRight("icon-sm")</a>
+      }
+    </nav>
+  }
+</section>

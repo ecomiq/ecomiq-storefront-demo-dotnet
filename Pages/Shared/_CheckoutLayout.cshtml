@@ -1,0 +1,43 @@
+@inject ShopContext Shop
+@{
+    var summary = ViewData["Summary"] as Summary ?? Summary.Empty;
+}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>@ViewData["Title"] · @Shop.StoreName</title>
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="~/css/store.css" asp-append-version="true">
+</head>
+<body class="checkout-body">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="checkout-header">
+    <div class="checkout-header-bar">
+      <a class="brand" href="/">@Shop.StoreName</a>
+      <div class="checkout-header-actions">
+        <span class="secure">@Icons.Lock("icon-sm")Compra segura</span>
+        <a class="icon-button" href="/cart" aria-label="Volver al carrito">@Icons.Bag("icon")</a>
+      </div>
+    </div>
+  </header>
+  <details class="summary-toggle">
+    <summary>
+      <span class="summary-toggle-label"><span class="when-closed">Mostrar resumen del pedido</span><span class="when-open">Ocultar resumen del pedido</span>@Icons.ChevronDown("icon-sm")</span>
+      <span class="summary-toggle-total">@summary.Total</span>
+    </summary>
+    <partial name="_Summary" model="summary" />
+  </details>
+  <div class="checkout-grid">
+    <main class="checkout-main" id="contenido">
+      @RenderBody()
+    </main>
+    <aside class="checkout-aside" aria-label="Resumen del pedido">
+      <partial name="_Summary" model="summary" />
+    </aside>
+  </div>
+  <script src="~/js/store.js" asp-append-version="true" defer></script>
+</body>
+</html>

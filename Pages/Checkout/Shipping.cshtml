@@ -1,0 +1,45 @@
+@page
+@model ShippingModel
+@{
+    Layout = "_CheckoutLayout";
+    ViewData["Title"] = "Envío";
+    ViewData["Summary"] = Model.Summary;
+}
+<partial name="_Steps" model="@("Envío")" />
+<dl class="review">
+  <div><dt>Contacto</dt><dd>@Model.Contact</dd><dd class="review-action"><a href="/checkout">Cambiar<span class="sr-only"> contacto</span></a></dd></div>
+  <div><dt>Enviar a</dt><dd>@Model.Address</dd><dd class="review-action"><a href="/checkout">Cambiar<span class="sr-only"> dirección</span></a></dd></div>
+</dl>
+<form class="checkout-form" method="post">
+  @if (Model.Error is not null)
+  {
+    <p class="notice" role="alert">@Model.Error</p>
+  }
+  <section class="checkout-section">
+    <h2>Método de envío</h2>
+    @foreach (var group in Model.Groups)
+    {
+      <fieldset>
+        <legend class="@(Model.Groups.Count == 1 ? "sr-only" : null)">@group.Legend</legend>
+        @if (group.Rates.Count == 0)
+        {
+          <p class="notice">No hay envíos para esta dirección.</p>
+        }
+        else
+        {
+          <div class="choices">
+            @foreach (var rate in group.Rates)
+            {
+              <label class="choice">
+                <input type="radio" name="@group.Field" value="@rate.Key" checked="@rate.Checked" required>
+                <span class="choice-main"><span>@rate.Name</span>@if (rate.Detail is not null) {<span class="muted">@rate.Detail</span>}</span>
+                <span class="choice-price">@rate.Price</span>
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+  </section>
+  <button class="button button-lg button-block" type="submit">Continuar con el pago</button>
+</form>

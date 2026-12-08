@@ -1,0 +1,6 @@
+@page "/not-found"
+@model NotFoundModel
+@{
+    ViewData["Title"] = "Página no encontrada";
+}
+@await Html.PartialAsync("_Message", new Message("No encontramos esta página", "Puede que el producto ya no esté publicado."))

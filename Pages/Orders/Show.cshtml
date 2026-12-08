@@ -1,0 +1,147 @@
+@page "/orders/{token}"
+@model ShowModel
+@{
+    ViewData["Title"] = Model.Found ? $"Pedido {Model.Number}" : "Pedido no encontrado";
+}
+@if (!Model.Found)
+{
+  @await Html.PartialAsync("_Message", new Message("No encontramos este pedido", "Revisa el enlace del correo de tu pedido."))
+}
+else
+{
+  <section class="shell order">
+    <div class="order-inner">
+      <div class="order-head">
+        <p class="eyebrow muted">Pedido @Model.Number</p>
+        <h1>@Model.Title</h1>
+        @if (Model.Date is not null)
+        {
+          <p class="muted">@Model.Date</p>
+        }
+      </div>
+      @if (Model.Steps.Count > 0)
+      {
+        <ol class="progress" aria-label="Estado del pedido">
+          @foreach (var step in Model.Steps)
+          {
+            <li class="@(step.Done ? "done" : null)" aria-current="@(step.Current ? "step" : null)">@step.Label</li>
+          }
+        </ol>
+      }
+      @if (Model.Due is not null)
+      {
+        <section class="pay-box" aria-labelledby="saldo">
+          <div class="pay-box-head">
+            <h2 id="saldo">Saldo pendiente</h2>
+            <p class="price">@Model.Due</p>
+          </div>
+          @if (Model.Instructions is Instructions pay)
+          {
+            <div class="pay-method">
+              <p class="pay-method-name">@pay.Method</p>
+              @if (pay.Description is not null)
+              {
+                <p class="muted">@pay.Description</p>
+              }
+              @if (pay.Accounts.Count > 0)
+              {
+                <ul class="accounts">
+                  @foreach (var account in pay.Accounts)
+                  {
+                    <li>@account</li>
+                  }
+                </ul>
+              }
+              @if (pay.Phone is not null)
+              {
+                <p>Número: <strong>@pay.Phone</strong></p>
+              }
+              @if (pay.Holder is not null)
+              {
+                <p>Titular: @pay.Holder</p>
+              }
+              @if (pay.Code is not null)
+              {
+                <p>Código de pago: <strong>@pay.Code</strong></p>
+              }
+              @if (pay.Qr is not null)
+              {
+                <img class="qr" src="@pay.Qr" alt="Código QR para pagar">
+              }
+              @if (pay.Expires is not null)
+              {
+                <p class="muted">Vence el @pay.Expires</p>
+              }
+              @if (pay.Link is not null)
+              {
+                <a class="button" href="@pay.Link">Ir a pagar</a>
+              }
+            </div>
+          }
+          else
+          {
+            <p class="muted">Escríbenos para coordinar el pago.</p>
+          }
+        </section>
+      }
+      <ul class="order-items" aria-label="Productos">
+        @foreach (var line in Model.Lines)
+        {
+          <li class="order-item">
+            <div class="order-thumb">@if (line.Image is not null) {<img src="@line.Image" alt="" loading="lazy">} else {<span></span>}</div>
+            <div class="order-item-body">
+              @if (line.Url is not null)
+              {
+                <a class="order-item-title" href="@line.Url">@line.Title</a>
+              }
+              else
+              {
+                <p class="order-item-title">@line.Title</p>
+              }
+              @if (line.Variant is not null)
+              {
+                <p class="muted">@line.Variant</p>
+              }
+              <p class="muted">Cantidad: @line.Quantity</p>
+            </div>
+            <p class="order-item-total">@line.Total</p>
+          </li>
+        }
+      </ul>
+      <div class="order-cards">
+        @if (Model.ShipTo is ShipTo ship)
+        {
+          <section class="order-card">
+            <h2 class="order-card-title">@Icons.MapPin("icon-sm")Envío</h2>
+            @if (!string.IsNullOrEmpty(ship.Name))
+            {
+              <p>@ship.Name</p>
+            }
+            <p class="muted">@ship.Address</p>
+          </section>
+        }
+        <dl class="order-card totals">
+          <div><dt>Subtotal</dt><dd>@Model.Subtotal</dd></div>
+          @if (Model.Discount is not null)
+          {
+            <div><dt>Descuento</dt><dd>@Model.Discount</dd></div>
+          }
+          <div><dt>Envío</dt><dd>@Model.Shipping</dd></div>
+          @if (Model.Tax is not null)
+          {
+            <div><dt>Impuestos</dt><dd>@Model.Tax</dd></div>
+          }
+          <div class="totals-total"><dt>Total</dt><dd>@Model.Total</dd></div>
+          @if (Model.Due is not null)
+          {
+            <div><dt>Por pagar</dt><dd>@Model.Due</dd></div>
+          }
+        </dl>
+      </div>
+      <div class="actions">
+        <a class="button button-outline" href="/orders/@Model.Token">Actualizar estado</a>
+        <a class="button" href="/">Seguir comprando</a>
+      </div>
+    </div>
+  </section>
+}

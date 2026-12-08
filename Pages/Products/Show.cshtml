@@ -1,0 +1,89 @@
+@page "/products/{slug}"
+@model ShowModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+<nav class="shell crumbs" aria-label="Ruta">
+  <ol>
+    <li><a href="/">Inicio</a></li>
+    <li aria-hidden="true">@Icons.ChevronRight("icon-xs")</li>
+    <li aria-current="page">@Model.Name</li>
+  </ol>
+</nav>
+<section class="shell product">
+  <div class="gallery">
+    @foreach (var image in Model.Images)
+    {
+      <figure class="gallery-item"><img src="@image.Url" alt="@Model.Name" fetchpriority="@(image.First ? "high" : null)" loading="@(image.First ? null : "lazy")"></figure>
+    }
+    @if (Model.Images.Count == 0)
+    {
+      <figure class="gallery-item"></figure>
+    }
+  </div>
+  <div class="product-info">
+    <div class="product-head">
+      @if (Model.Brand is not null)
+      {
+        <p class="eyebrow">@Model.Brand</p>
+      }
+      <h1>@Model.Name</h1>
+      @if (Model.CompareAt is not null)
+      {
+        <p class="price price-lg price-sale"><span class="sr-only">Precio de oferta</span><span class="sale">@Model.Price</span><span class="sr-only">Precio normal</span><s>@Model.CompareAt</s></p>
+      }
+      else
+      {
+        <p class="price price-lg">@Model.Price</p>
+      }
+    </div>
+    @if (Model.Error is not null)
+    {
+      <p class="notice" role="alert">@Model.Error</p>
+    }
+    @if (Model.CanBuy)
+    {
+      <form class="buy" method="post">
+        @if (Model.Variants.Count > 1)
+        {
+          <div class="float">
+            <select id="variantId" name="variantId" required>
+              @foreach (var variant in Model.Variants)
+              {
+                <option value="@variant.Id" selected="@variant.Selected" disabled="@(!variant.Available)">@(variant.Label)@(variant.Available ? "" : " · Agotado")</option>
+              }
+            </select>
+            <label for="variantId">Opción</label>
+          </div>
+        }
+        else
+        {
+          foreach (var variant in Model.Variants)
+          {
+            <input type="hidden" name="variantId" value="@variant.Id">
+          }
+        }
+        <div class="buy-row">
+          <div class="stepper" data-stepper>
+            <button type="button" data-step="-1" aria-label="Quitar uno" hidden>@Icons.Minus("icon-sm")</button>
+            <input type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric" aria-label="Cantidad">
+            <button type="button" data-step="1" aria-label="Agregar uno" hidden>@Icons.Plus("icon-sm")</button>
+          </div>
+          <button class="button button-lg button-grow" type="submit">Agregar al carrito</button>
+        </div>
+        <button class="button button-lg button-outline button-block" type="submit" name="buy" value="1">Comprar ahora</button>
+      </form>
+    }
+    else
+    {
+      <button class="button button-lg button-block" type="button" disabled>Agotado</button>
+    }
+    @if (Model.Description.Length > 0)
+    {
+      <details class="disclosure" open>
+        <summary>Descripción @Icons.ChevronDown("icon-sm")</summary>
+        <div class="disclosure-body rich">@Html.Raw(Model.Description)</div>
+      </details>
+    }
+  </div>
+</section>

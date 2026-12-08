@@ -1,0 +1,88 @@
+@page
+@model CartModel
+@{
+    ViewData["Title"] = "Carrito";
+}
+@if (Model.Lines.Count == 0)
+{
+  <section class="shell message">
+    <h1>Tu carrito está vacío</h1>
+    <p>Explora la tienda y guarda aquí lo que quieras llevar.</p>
+    @if (Model.Error is not null)
+    {
+      <p class="notice" role="alert">@Model.Error</p>
+    }
+    <a class="button button-lg" href="/">Ver productos</a>
+  </section>
+}
+else
+{
+  <section class="shell cart">
+    <div class="cart-main">
+      <div class="cart-head">
+        <h1 class="page-title">Carrito</h1>
+        <p>@(Model.Count == 1 ? "1 producto" : $"{Model.Count} productos")</p>
+      </div>
+      @if (Model.Error is not null)
+      {
+        <p class="notice" role="alert">@Model.Error</p>
+      }
+      <ul class="cart-lines">
+        @foreach (var line in Model.Lines)
+        {
+          <li class="cart-line">
+            <a class="cart-thumb" href="@line.Url" tabindex="-1" aria-hidden="true">@if (line.Image is not null) {<img src="@line.Image" alt="" loading="lazy">} else {<span></span>}</a>
+            <div class="cart-line-body">
+              <div class="cart-line-top">
+                <div class="cart-line-info">
+                  <a class="cart-line-title" href="@line.Url">@line.Title</a>
+                  @if (line.Variant is not null)
+                  {
+                    <p class="muted">@line.Variant</p>
+                  }
+                  <p class="muted num">@line.UnitPrice</p>
+                </div>
+                <p class="cart-line-total">@line.Total</p>
+              </div>
+              <div class="cart-line-actions">
+                <form class="stepper stepper-sm" method="post" asp-page-handler="Update" asp-route-itemId="@line.Id">
+                  <button type="submit" name="quantity" value="@line.Less" aria-label="Quitar uno de @line.Title" disabled="@(line.Quantity <= 1)">@Icons.Minus("icon-sm")</button>
+                  <span class="stepper-value"><span class="sr-only">Cantidad: </span>@line.Quantity</span>
+                  <button type="submit" name="quantity" value="@line.More" aria-label="Agregar uno de @line.Title">@Icons.Plus("icon-sm")</button>
+                </form>
+                <form method="post" asp-page-handler="Remove" asp-route-itemId="@line.Id">
+                  <button class="link-button" type="submit">@Icons.Xmark("icon-sm")Quitar<span class="sr-only"> @line.Title</span></button>
+                </form>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+      <a class="link" href="/">Seguir comprando</a>
+    </div>
+    <aside class="cart-summary" aria-labelledby="resumen">
+      <h2 id="resumen">Resumen</h2>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd>@Model.Subtotal</dd></div>
+        @if (Model.Discount is not null)
+        {
+          <div><dt>Descuentos</dt><dd>@Model.Discount</dd></div>
+        }
+        @if (Model.Shipping is not null)
+        {
+          <div><dt>Envío</dt><dd>@Model.Shipping</dd></div>
+        }
+        @if (Model.Tax is not null)
+        {
+          <div><dt>Impuestos</dt><dd>@Model.Tax</dd></div>
+        }
+        <div class="totals-total"><dt>Total</dt><dd>@Model.Total</dd></div>
+      </dl>
+      @if (Model.Shipping is null)
+      {
+        <p class="muted">Envío e impuestos se calculan al finalizar la compra.</p>
+      }
+      <a class="button button-lg button-block" href="/checkout">Finalizar compra</a>
+    </aside>
+  </section>
+}

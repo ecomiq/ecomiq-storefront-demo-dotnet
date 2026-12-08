@@ -1,0 +1,6 @@
+@page "/error"
+@model ErrorModel
+@{
+    ViewData["Title"] = "Algo salió mal";
+}
+@await Html.PartialAsync("_Message", new Message("Algo salió mal", "No pudimos cargar la tienda. Inténtalo de nuevo en unos segundos."))
