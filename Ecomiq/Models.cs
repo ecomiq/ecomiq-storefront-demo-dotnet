@@ -227,10 +227,8 @@ public static class PaymentActionKinds
     public const string Redirect = "redirect";
 }
 
-public sealed record PlacedOrder(string OrderNumber, string OrderStatusUrl, Payment? Payment)
+public sealed record PlacedOrder(string OrderNumber, string StatusToken, Payment? Payment)
 {
-    public string StatusToken => OrderStatusUrl[(OrderStatusUrl.LastIndexOf('/') + 1)..];
-
     public string? RedirectUrl
     {
         get
@@ -303,7 +301,7 @@ public sealed record Order
     public IReadOnlyList<OrderPayment> Payments { get; init; } = [];
 }
 
-public sealed record OrderItem(string Title, string? VariantTitle, string? Thumbnail, string? ProductHandle, decimal Quantity, decimal UnitPrice);
+public sealed record OrderItem(string Title, string? VariantTitle, string? Thumbnail, string? ProductHandle, decimal Quantity, decimal SubTotal);
 
 public sealed record OrderPayment(string? PaymentCode, string PaymentStatus);
 

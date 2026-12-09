@@ -87,7 +87,7 @@ public sealed class ShowModel(ShopContext shop, StorefrontClient api) : PageMode
                 item.Title,
                 Variants.Of(item.Title, item.VariantTitle),
                 item.Quantity.ToString("0.####", CultureInfo.InvariantCulture),
-                money.Format(item.UnitPrice * item.Quantity)))
+                money.Format(item.SubTotal)))
             .ToList();
         ShipTo = ShipToOf(order);
         Subtotal = money.Format(order.SubTotal);
