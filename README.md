@@ -48,3 +48,7 @@ El carrito vive en la API. La tienda solo guarda su token en la cookie `ecomiq_c
 
 - Fuente [Instrument Sans](https://github.com/Instrument/instrument-sans), con licencia SIL Open Font License 1.1 (`licenses/instrument-sans.txt`).
 - Íconos de [Iconoir](https://iconoir.com), con licencia MIT (`licenses/iconoir.txt`).
+
+## Licencia
+
+Código con licencia [MIT](LICENSE).
