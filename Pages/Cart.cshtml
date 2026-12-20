@@ -70,7 +70,7 @@ else
         }
         @if (Model.Shipping is not null)
         {
-          <div><dt>Envío</dt><dd>@Model.Shipping</dd></div>
+          <div><dt>Envío</dt><dd>@Model.Shipping</dd>@foreach (var promotion in Model.ShippingPromotions) {<dd class="totals-promotion"><span>@promotion.Name</span><span>@promotion.Amount</span></dd>}</div>
         }
         @if (Model.Tax is not null)
         {

@@ -46,6 +46,15 @@ public sealed class Money
         return Format(amount);
     }
 
+    public (string Price, string? Original) Rate(decimal price, decimal? discountedPrice)
+    {
+        if (discountedPrice is not decimal discounted || discounted >= price)
+        {
+            return (OrFree(price), null);
+        }
+        return (OrFree(discounted), Format(price));
+    }
+
     public string? Discount(decimal amount)
     {
         if (amount == 0)

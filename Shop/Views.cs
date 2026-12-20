@@ -28,12 +28,13 @@ public sealed record Summary(
     IReadOnlyList<SummaryLine> Lines,
     string Subtotal,
     string Shipping,
+    IReadOnlyList<PromotionLine> ShippingPromotions,
     string? Discount,
     string? Tax,
     string Total,
     string Currency)
 {
-    public static readonly Summary Empty = new([], "", "", null, null, "", "");
+    public static readonly Summary Empty = new([], "", "", [], null, null, "", "");
 
     public static Summary For(Cart cart, Money money)
     {
@@ -54,12 +55,24 @@ public sealed record Summary(
             lines,
             money.Format(cart.Totals.Subtotal),
             shipping,
-            money.Discount(cart.Totals.DiscountTotal),
+            ShippingPromotionsOf(cart, money),
+            money.Discount(ItemsDiscount(cart.Totals)),
             money.Tax(cart.Totals.TaxTotal),
             money.Format(cart.Totals.Total),
             cart.CurrencyCode);
     }
+
+    public static decimal ItemsDiscount(CartTotals totals) =>
+        totals.DiscountTotal - (totals.ShippingOriginalTotal - totals.ShippingTotal);
+
+    public static IReadOnlyList<PromotionLine> ShippingPromotionsOf(Cart cart, Money money) =>
+        cart.Promotions
+            .Where(promotion => promotion.Target == "shipping" && promotion.Amount > 0)
+            .Select(promotion => new PromotionLine(promotion.Name, money.Format(-promotion.Amount)))
+            .ToList();
 }
+
+public sealed record PromotionLine(string Name, string Amount);
 
 public static class Variants
 {
@@ -106,7 +119,7 @@ public sealed record AreaLabels(string Level1, string Level2, string Level3)
 
 public sealed record ShippingGroupChoice(string Legend, string Field, IReadOnlyList<RateChoice> Rates);
 
-public sealed record RateChoice(string Key, string Name, string? Detail, string Price, bool Checked);
+public sealed record RateChoice(string Key, string Name, string? Detail, string Price, string? Original, bool Checked);
 
 public sealed record MethodChoice(string Code, string Name, string? Description);
 

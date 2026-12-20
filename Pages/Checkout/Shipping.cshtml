@@ -33,7 +33,7 @@
               <label class="choice">
                 <input type="radio" name="@group.Field" value="@rate.Key" checked="@rate.Checked" required>
                 <span class="choice-main"><span>@rate.Name</span>@if (rate.Detail is not null) {<span class="muted">@rate.Detail</span>}</span>
-                <span class="choice-price">@rate.Price</span>
+                <span class="choice-price">@if (rate.Original is not null) {<s>@rate.Original</s>}@rate.Price</span>
               </label>
             }
           </div>

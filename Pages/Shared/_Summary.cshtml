@@ -16,7 +16,7 @@
     {
       <div><dt>Descuentos</dt><dd>@Model.Discount</dd></div>
     }
-    <div><dt>Envío</dt><dd>@Model.Shipping</dd></div>
+    <div><dt>Envío</dt><dd>@Model.Shipping</dd>@foreach (var promotion in Model.ShippingPromotions) {<dd class="totals-promotion"><span>@promotion.Name</span><span>@promotion.Amount</span></dd>}</div>
     @if (Model.Tax is not null)
     {
       <div><dt>Impuestos</dt><dd>@Model.Tax</dd></div>

@@ -86,6 +86,8 @@ public sealed record Cart
 
     public IReadOnlyList<CartShippingMethod> ShippingMethods { get; init; } = [];
 
+    public IReadOnlyList<CartPromotion> Promotions { get; init; } = [];
+
     public required CartTotals Totals { get; init; }
 
     public bool IsOpen => Status is CartStatuses.InProgress or CartStatuses.Abandoned;
@@ -103,7 +105,9 @@ public sealed record CartItem(
     decimal UnitPrice,
     bool RequiresShipping);
 
-public sealed record CartTotals(decimal Subtotal, decimal DiscountTotal, decimal ShippingTotal, decimal TaxTotal, decimal Total);
+public sealed record CartTotals(decimal Subtotal, decimal DiscountTotal, decimal ShippingOriginalTotal, decimal ShippingTotal, decimal TaxTotal, decimal Total);
+
+public sealed record CartPromotion(string Name, decimal Amount, string Target);
 
 public sealed record Address
 {
@@ -163,6 +167,7 @@ public sealed record ShippingRate(
     string? TargetId,
     string? ServiceCode,
     decimal Price,
+    decimal? DiscountedPrice,
     int? EstimatedDeliveryDays)
 {
     public string Key => RateKey.Of(ShippingMethodId, RateId, Target, TargetId, ServiceCode);

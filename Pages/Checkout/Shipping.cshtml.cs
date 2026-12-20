@@ -96,12 +96,17 @@ public sealed class ShippingModel(ShopContext shop, StorefrontClient api) : Page
         var chosen = cart.ShippingMethods.FirstOrDefault(method =>
             method.SellerId == group.SellerId && method.ShippingProfileId == group.ShippingProfileId);
         return group.Rates
-            .Select((rate, position) => new RateChoice(
-                rate.Key,
-                rate.DisplayName ?? rate.Name,
-                Detail(rate),
-                money.OrFree(rate.Price),
-                IsChecked(rate, position, chosen)))
+            .Select((rate, position) =>
+            {
+                var (price, original) = money.Rate(rate.Price, rate.DiscountedPrice);
+                return new RateChoice(
+                    rate.Key,
+                    rate.DisplayName ?? rate.Name,
+                    Detail(rate),
+                    price,
+                    original,
+                    IsChecked(rate, position, chosen));
+            })
             .ToList();
     }
 

@@ -17,6 +17,8 @@ public sealed class CartModel(ShopContext shop, StorefrontClient api) : PageMode
 
     public string? Shipping { get; private set; }
 
+    public IReadOnlyList<PromotionLine> ShippingPromotions { get; private set; } = [];
+
     public string? Tax { get; private set; }
 
     public string Total { get; private set; } = "";
@@ -95,11 +97,12 @@ public sealed class CartModel(ShopContext shop, StorefrontClient api) : PageMode
                 money.Format(item.UnitPrice * item.Quantity)))
             .ToList();
         Subtotal = money.Format(cart.Totals.Subtotal);
-        Discount = money.Discount(cart.Totals.DiscountTotal);
+        Discount = money.Discount(Summary.ItemsDiscount(cart.Totals));
         if (cart.ShippingMethods.Count > 0)
         {
             Shipping = money.OrFree(cart.Totals.ShippingTotal);
         }
+        ShippingPromotions = Summary.ShippingPromotionsOf(cart, money);
         Tax = money.Tax(cart.Totals.TaxTotal);
         Total = money.Format(cart.Totals.Total);
         return Page();
